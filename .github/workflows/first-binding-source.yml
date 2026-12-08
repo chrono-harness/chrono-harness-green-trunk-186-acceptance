@@ -1,0 +1,58 @@
+name: Collect registered worktree source for issue 253
+on:
+  push:
+    branches: [fixture/253-hosted-source]
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Check out the worktree product at the fixed development baseline
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: chrono-harness/chrono-harness-worktree
+          ref: c8e4f555a1947bbac695fbe71a15c3d3c330b722
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install the product's registered tools
+        uses: ./.chrono-harness/ci/fixed-components
+      - name: Bootstrap the product checkout
+        run: sh .chrono-harness/ci/install.sh
+      - name: Start the integration worktree
+        shell: bash
+        run: |
+          set -eu
+          report="$RUNNER_TEMP/start.json"
+          if ! .chrono-harness/bin/chrono-worktree start --host-root . --config .chrono-harness/worktree.json --kind integration --name 253-first-default --path "$RUNNER_TEMP/proposal" > "$report"; then
+            jq '{status,error,target_ref,base}' "$report"
+            exit 1
+          fi
+          jq '{status,target_ref,base}' "$report"
+      - name: Collect the source context from the published candidate
+        shell: bash
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP/proposal"
+          git fetch --no-tags origin refs/heads/integration/253-first-default
+          test "$(git rev-parse FETCH_HEAD)" = 7df8808c14ad7e409ece1af3c6a7ad716dfe254a
+          git merge --ff-only FETCH_HEAD
+          sh .chrono-harness/ci/install.sh
+          .chrono-harness/bin/chrono-harness check
+      - name: Export the registered source produced for this checkout
+        if: always()
+        shell: bash
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP/proposal"
+          .chrono-harness/bin/chrono-ci worktree-origin --context .chrono-harness/state/local/context.json > "$RUNNER_TEMP/source.txt"
+          test -s "$RUNNER_TEMP/source.txt"
+      - name: Preserve the source receipt
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: worktree-source-253
+          path: ${{ runner.temp }}/source.txt
+          if-no-files-found: error
+          retention-days: 1

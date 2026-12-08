@@ -1,4 +1,4 @@
-name: Collect registered worktree source for issue 253
+name: Collect registered source for acceptance issue 35
 on:
   push:
     branches: [fixture/253-hosted-source]
@@ -12,20 +12,18 @@ jobs:
       - name: Check out the worktree product at the fixed development baseline
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          repository: chrono-harness/chrono-harness-worktree
-          ref: c8e4f555a1947bbac695fbe71a15c3d3c330b722
+          repository: chrono-harness/chrono-harness-green-dependency-acceptance
+          ref: cdc8a4165d2424fb2bf44719387da7b72044cca9
           fetch-depth: 0
           persist-credentials: false
-      - name: Install the product's registered tools
-        uses: ./.chrono-harness/ci/fixed-components
       - name: Bootstrap the product checkout
-        run: sh .chrono-harness/ci/install.sh
+        run: sh .chrono-harness/ci/bootstrap.sh
       - name: Start the integration worktree
         shell: bash
         run: |
           set -eu
           report="$RUNNER_TEMP/start.json"
-          if ! .chrono-harness/bin/chrono-worktree start --host-root . --config .chrono-harness/worktree.json --kind integration --name 253-first-default --path "$RUNNER_TEMP/proposal" > "$report"; then
+          if ! .chrono-harness/bin/chrono-worktree start --host-root . --config .chrono-harness/worktree.json --kind integration --name bootstrap-017 --path "$RUNNER_TEMP/proposal" > "$report"; then
             jq '{status,error,target_ref,base}' "$report"
             exit 1
           fi
@@ -35,10 +33,10 @@ jobs:
         run: |
           set -eu
           cd "$RUNNER_TEMP/proposal"
-          git fetch --no-tags origin refs/heads/integration/253-first-default
-          test "$(git rev-parse FETCH_HEAD)" = 8f2ea1e5972fc2ba5249675e5227f49e9ff1c976
+          git fetch --no-tags origin refs/heads/integration/bootstrap-017
+          test "$(git rev-parse FETCH_HEAD)" = f19189341eb0e57cbb18d707eac443c1dc700491
           git merge --ff-only FETCH_HEAD
-          sh .chrono-harness/ci/install.sh
+          sh .chrono-harness/ci/bootstrap.sh
           .chrono-harness/bin/chrono-harness check
       - name: Export the registered source produced for this checkout
         if: always()
@@ -52,7 +50,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: worktree-source-253
+          name: acceptance-source-35
           path: ${{ runner.temp }}/source.txt
           if-no-files-found: error
           retention-days: 1

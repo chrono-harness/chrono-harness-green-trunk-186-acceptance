@@ -36,7 +36,7 @@ jobs:
           set -eu
           cd "$RUNNER_TEMP/proposal"
           git fetch --no-tags origin refs/heads/integration/253-first-default
-          test "$(git rev-parse FETCH_HEAD)" = 7df8808c14ad7e409ece1af3c6a7ad716dfe254a
+          test "$(git rev-parse FETCH_HEAD)" = 8f2ea1e5972fc2ba5249675e5227f49e9ff1c976
           git merge --ff-only FETCH_HEAD
           sh .chrono-harness/ci/install.sh
           .chrono-harness/bin/chrono-harness check

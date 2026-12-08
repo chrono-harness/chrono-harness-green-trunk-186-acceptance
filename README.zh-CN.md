@@ -24,3 +24,5 @@ GitHub Actions 依赖默认每日检查。频率、更新范围和自动合并�
 模板维护者在功能 PR 中更新相应条款。可按稳定 ID 查阅依赖及已登记的版本记录。[chrono-harness-template 的产品规范](spec/catalog.json) · [版本与发布规范](https://github.com/chrono-harness/chrono-harness-main/blob/dev/spec/versions.md)
 
 语言选项保存在 Copier 答案中。首次设置并提交后，可按[切换项目语言](.chrono-harness/TEMPLATE.zh-CN.md#language)切换工作指南和贡献表单。
+
+本验收仓的默认分支为 `trunk`。安装后，集成工作树从该分支创建，PR 也提交到该分支。
